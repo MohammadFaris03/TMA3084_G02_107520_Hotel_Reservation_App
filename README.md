@@ -8,3 +8,4 @@ A cross-platform Flutter hotel booking application featuring Firebase Authentica
 1. Create a `.env` file in the project root containing:
    ```env
    MAPTILER_KEY=https://api.maptiler.com/maps/openstreetmap/{z}/{x}/{y}.jpg?key=2DCzv5s8MtdJeB6Z7j1G
+- Added itemized RM reservation rate breakdown summary.
