@@ -1,8 +1,18 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'auth_page.dart';
 import 'booking_form_page.dart';
+import 'firebase_options.dart';
 
-void main() => runApp(const HotelReservationApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const HotelReservationApp());
+}
 
 class HotelReservationApp extends StatelessWidget {
   const HotelReservationApp({super.key});
@@ -24,7 +34,22 @@ class HotelReservationApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
-      home: const BookingFormPage(),
+      home: Firebase.apps.isEmpty
+          ? const BookingFormPage()
+          : StreamBuilder<User?>(
+              stream: FirebaseAuth.instance.authStateChanges(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasData) {
+                  return const BookingFormPage();
+                }
+                return const AuthPage();
+              },
+            ),
     );
   }
 }
